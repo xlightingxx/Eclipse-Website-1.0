@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Eclipse SMP</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Background -->
+  <div class="space-bg"></div>
+  <div class="stars"></div>
+  <div class="sun"></div>
+  <div class="orbit-container">
+    <div class="orbit orbit-mercury"><div class="planet planet-mercury"></div></div>
+    <div class="orbit orbit-venus"><div class="planet planet-venus"></div></div>
+    <div class="orbit orbit-earth"><div class="planet planet-earth"></div></div>
+    <div class="orbit orbit-mars"><div class="planet planet-mars"></div></div>
+    <div class="orbit orbit-jupiter"><div class="planet planet-jupiter"></div></div>
+    <div class="orbit orbit-saturn"><div class="planet planet-saturn"></div></div>
+    <div class="orbit orbit-neptune"><div class="planet planet-neptune"></div></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="logo"><span class="logo-icon">🌑</span> Eclipse SMP</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="store.html">Store</a></li>
+    </ul>
+    <div class="nav-auth" id="navAuth">
+      <button class="btn btn-secondary" onclick="openModal('loginModal')">Login</button>
+      <button class="btn btn-primary" onclick="openModal('registerModal')">Register</button>
+    </div>
+  </nav>
+
+  <!-- Checkout Content -->
+  <main class="content fade-in" id="checkoutMain">
+    <h1 class="page-title">🛍️ Checkout</h1>
+
+    <div id="authGuard" class="guard-message" style="display:none;">
+      <h2>🔒 Locked</h2>
+      <p>You must be logged in to complete your purchase.</p>
+      <button class="btn btn-primary" onclick="openModal('loginModal')">Login Now</button>
+    </div>
+
+    <div class="checkout-container" id="checkoutContent">
+      <div class="checkout-box">
+        <h2>🎁 Promo Code</h2>
+        <div class="promo-section">
+          <input type="text" id="promoInput" placeholder="Enter promo code">
+          <button class="btn btn-secondary" onclick="applyPromo()">Apply</button>
+        </div>
+        <div id="promoMessage" style="text-align:center; margin-bottom:1rem; color:var(--cyan); font-weight:700;"></div>
+
+        <h2>🛒 Your Cart</h2>
+        <div id="cartItems"></div>
+        <div class="cart-total">
+          <span>Total</span>
+          <span id="cartTotal">$0.00</span>
+        </div>
+
+        <h2 style="text-align:center; margin-bottom:1rem;">💳 Payment Method</h2>
+        <div class="payment-methods">
+          <button class="payment-btn" data-method="paypal" onclick="selectPayment(this)">
+            <span>🅿️</span> PayPal
+          </button>
+          <button class="payment-btn" data-method="googlepay" onclick="selectPayment(this)">
+            <span>🅶</span> Google Pay
+          </button>
+          <button class="payment-btn" data-method="applepay" onclick="selectPayment(this)">
+            <span>🍎</span> Apple Pay
+          </button>
+          <button class="payment-btn" data-method="card" onclick="selectPayment(this)">
+            <span>💳</span> Credit Card
+          </button>
+          <button class="payment-btn" data-method="crypto" onclick="selectPayment(this)">
+            <span>₿</span> Crypto
+          </button>
+        </div>
+
+        <button class="btn btn-success checkout-btn" onclick="processCheckout()">✅ Complete Purchase</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>© 2025 Eclipse SMP. Not affiliated with Mojang Studios.</p>
+  </footer>
+
+  <!-- Login Modal -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('loginModal')">&times;</button>
+      <h2>🔐 Login</h2>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Username or Email</label>
+          <input type="text" id="loginUser" required placeholder="Enter username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPass" required placeholder="Enter password">
+        </div>
+        <button type="submit" class="btn btn-primary form-submit">Login</button>
+        <div class="form-footer">
+          <a onclick="switchModal('loginModal','forgotModal')">Forgot password?</a> &nbsp;|&nbsp;
+          <a onclick="switchModal('loginModal','registerModal')">Create account</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div class="modal-overlay" id="registerModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('registerModal')">&times;</button>
+      <h2>📝 Register</h2>
+      <form onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="regUser" required placeholder="Choose a username">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="regEmail" required placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPass" required placeholder="Create password">
+        </div>
+        <button type="submit" class="btn btn-primary form-submit">Create Account</button>
+        <div class="form-footer">
+          Already have an account? <a onclick="switchModal('registerModal','loginModal')">Login</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Forgot Modal -->
+  <div class="modal-overlay" id="forgotModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('forgotModal')">&times;</button>
+      <h2>🔑 Forgot Password</h2>
+      <form onsubmit="handleForgot(event)">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="forgotEmail" required placeholder="your@email.com">
+        </div>
+        <button type="submit" class="btn btn-primary form-submit">Send Reset Link</button>
+        <div class="form-footer">
+          <a onclick="switchModal('forgotModal','loginModal')">Back to Login</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/script.js"></script>
+  <script>
+    let selectedPayment = null;
+    let promoDiscount = 0;
+
+    function renderCart() {
+      const container = document.getElementById('cartItems');
+      const cart = getCart();
+      if (!container) return;
+
+      if (cart.length === 0) {
+        container.innerHTML = '<div class="cart-empty">Your cart is empty. <a href="store.html" style="color:var(--cyan);">Go to Store</a></div>';
+        document.getElementById('cartTotal').textContent = '$0.00';
+        return;
+      }
+
+      container.innerHTML = cart.map((item, idx) => `
+        <div class="cart-item">
+          <div class="cart-item-info">
+            <span class="cart-item-type">${item.type}</span>
+            <span class="cart-item-name">${item.name}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:1rem;">
+            <span class="cart-item-price">$${item.price.toFixed(2)}</span>
+            <button class="cart-remove" onclick="removeFromCart(${idx})" title="Remove">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+
+      updateTotal();
+    }
+
+    function updateTotal() {
+      const cart = getCart();
+      let total = cart.reduce((s, i) => s + i.price, 0);
+      if (promoDiscount > 0) {
+        total = total * (1 - promoDiscount);
+      }
+      document.getElementById('cartTotal').textContent = '$' + total.toFixed(2);
+    }
+
+    function removeFromCart(index) {
+      let cart = getCart();
+      cart.splice(index, 1);
+      saveCart(cart);
+      renderCart();
+      showToast('Item removed from cart');
+    }
+
+    function selectPayment(btn) {
+      document.querySelectorAll('.payment-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedPayment = btn.dataset.method;
+    }
+
+    function applyPromo() {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      const msg = document.getElementById('promoMessage');
+      if (!code) { msg.textContent = ''; promoDiscount = 0; updateTotal(); return; }
+
+      const codes = { 'ECLIPSE10': 0.10, 'LUNAR20': 0.20, 'SMP5': 0.05, 'TRIM15': 0.15 };
+      if (codes[code]) {
+        promoDiscount = codes[code];
+        msg.textContent = `Promo applied! ${(promoDiscount*100).toFixed(0)}% off`;
+        msg.style.color = '#69F0AE';
+        showToast('Promo code applied!');
+      } else {
+        promoDiscount = 0;
+        msg.textContent = 'Invalid promo code';
+        msg.style.color = '#FF5252';
+        showToast('Invalid promo code');
+      }
+      updateTotal();
+    }
+
+    function processCheckout() {
+      const cart = getCart();
+      if (cart.length === 0) { showToast('Your cart is empty'); return; }
+      if (!selectedPayment) { showToast('Please select a payment method'); return; }
+      showToast('🎉 Purchase completed! Thank you for supporting Eclipse SMP.');
+      saveCart([]);
+      setTimeout(() => { window.location.href = 'index.html'; }, 2000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuth(true);
+      if (isLoggedIn()) renderCart();
+    });
+  </script>
+</body>
+</html>
+

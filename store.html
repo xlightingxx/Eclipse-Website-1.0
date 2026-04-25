@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Store — Eclipse SMP</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Background -->
+  <div class="space-bg"></div>
+  <div class="stars"></div>
+  <div class="sun"></div>
+  <div class="orbit-container">
+    <div class="orbit orbit-mercury"><div class="planet planet-mercury"></div></div>
+    <div class="orbit orbit-venus"><div class="planet planet-venus"></div></div>
+    <div class="orbit orbit-earth"><div class="planet planet-earth"></div></div>
+    <div class="orbit orbit-mars"><div class="planet planet-mars"></div></div>
+    <div class="orbit orbit-jupiter"><div class="planet planet-jupiter"></div></div>
+    <div class="orbit orbit-saturn"><div class="planet planet-saturn"></div></div>
+    <div class="orbit orbit-neptune"><div class="planet planet-neptune"></div></div>
+  </div>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <a href="index.html" class="logo"><span class="logo-icon">🌑</span> Eclipse SMP</a>
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="store.html" class="active">Store</a></li>
+    </ul>
+    <div class="nav-auth" id="navAuth">
+      <button class="btn btn-secondary" onclick="openModal('loginModal')">Login</button>
+      <button class="btn btn-primary" onclick="openModal('registerModal')">Register</button>
+    </div>
+  </nav>
+
+  <!-- Store Content -->
+  <main class="content fade-in" id="storeMain">
+    <h1 class="page-title">🛒 Eclipse Store</h1>
+
+    <div id="authGuard" class="guard-message" style="display:none;">
+      <h2>🔒 Locked</h2>
+      <p>You must be logged in to browse and purchase ranks or tags.</p>
+      <button class="btn btn-primary" onclick="openModal('loginModal')">Login Now</button>
+    </div>
+
+    <div id="storeContent">
+      <section class="store-section">
+        <h2>👑 Ranks</h2>
+        <div class="store-grid" id="ranksGrid"></div>
+      </section>
+
+      <section class="store-section">
+        <h2>🏷️ Tags</h2>
+        <div class="store-grid" id="tagsGrid"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>© 2025 Eclipse SMP. Not affiliated with Mojang Studios.</p>
+  </footer>
+
+  <!-- Login Modal -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('loginModal')">&times;</button>
+      <h2>🔐 Login</h2>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Username or Email</label>
+          <input type="text" id="loginUser" required placeholder="Enter username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="loginPass" required placeholder="Enter password">
+        </div>
+        <button type="submit" class="btn btn-primary form-submit">Login</button>
+        <div class="form-footer">
+          <a onclick="switchModal('loginModal','forgotModal')">Forgot password?</a> &nbsp;|&nbsp;
+          <a onclick="switchModal('loginModal','registerModal')">Create account</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Register Modal -->
+  <div class="modal-overlay" id="registerModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('registerModal')">&times;</button>
+      <h2>📝 Register</h2>
+      <form onsubmit="handleRegister(event)">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="regUser" required placeholder="Choose a username">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="regEmail" required placeholder="your@email.com">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="regPass" required placeholder="Create password">
+        </div>
+        <button type="submit" class="btn btn-primary form-submit">Create Account</button>
+        <div class="form-footer">
+          Already have an account? <a onclick="switchModal('registerModal','loginModal')">Login</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Forgot Modal -->
+  <div class="modal-overlay" id="forgotModal">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal('forgotModal')">&times;</button>
+      <h2>🔑 Forgot Password</h2>
+      <form onsubmit="handleForgot(event)">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="forgotEmail" required placeholder="your@email.com">
+        </div>
+        <button type="submit" class="btn btn-primary form-submit">Send Reset Link</button>
+        <div class="form-footer">
+          <a onclick="switchModal('forgotModal','loginModal')">Back to Login</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/script.js"></script>
+  <script>
+    const ranks = [
+      { id: 'r1', name: 'Eclipse+', price: 24.99, cls: 'rank-eclipse-plus' },
+      { id: 'r2', name: 'Lunar+', price: 19.99, cls: 'rank-lunar-plus' },
+      { id: 'r3', name: 'Eclipse', price: 14.99, cls: 'rank-eclipse' },
+      { id: 'r4', name: 'Lunar', price: 9.99, cls: 'rank-lunar' },
+      { id: 'r5', name: 'VIP', price: 4.99, cls: 'rank-vip' },
+    ];
+
+    const tags = [
+      { id: 't1', name: 'Demon', price: 2.99, icon: '👹' },
+      { id: 't2', name: 'Immortal', price: 2.99, icon: '⚱️' },
+      { id: 't3', name: 'Femboy', price: 2.49, icon: '🎀' },
+      { id: 't4', name: 'Titan', price: 2.49, icon: '🔱' },
+      { id: 't5', name: 'Flame', price: 1.99, icon: '🔥' },
+      { id: 't6', name: 'Kill', price: 1.99, icon: '⚔️' },
+      { id: 't7', name: 'Death', price: 1.49, icon: '💀' },
+      { id: 't8', name: 'Wind', price: 1.49, icon: '💨' },
+      { id: 't9', name: 'Charge', price: 0.99, icon: '⚡' },
+      { id: 't10', name: '$$$', price: 0.99, icon: '💰' },
+      { id: 't11', name: 'Heart', price: 0.99, icon: '💖' },
+    ];
+
+    function renderStore() {
+      const rGrid = document.getElementById('ranksGrid');
+      const tGrid = document.getElementById('tagsGrid');
+      if (!rGrid || !tGrid) return;
+
+      rGrid.innerHTML = ranks.map(r => `
+        <div class="store-card">
+          <div class="rank-name ${r.cls}">${r.name}</div>
+          <div class="price">$${r.price.toFixed(2)}</div>
+          <button class="btn btn-primary" onclick="addToCart('rank','${r.id}','${r.name}',${r.price})">Add to Cart</button>
+        </div>
+      `).join('');
+
+      tGrid.innerHTML = tags.map(t => `
+        <div class="store-card">
+          <div class="tag-name">${t.icon} ${t.name}</div>
+          <div class="price">$${t.price.toFixed(2)}</div>
+          <button class="btn btn-primary" onclick="addToCart('tag','${t.id}','${t.name}',${t.price})">Add to Cart</button>
+        </div>
+      `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      checkAuth(true);
+      if (isLoggedIn()) renderStore();
+    });
+  </script>
+</body>
+</html>
+
